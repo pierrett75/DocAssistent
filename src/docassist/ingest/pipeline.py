@@ -1,7 +1,8 @@
-from docassist.config import CHUNK_OVERLAP, CHUNK_SIZE, DATA_DIR
-from docassist.db.vector_store import get_collection, index_chunks, reset_collection
+from docassist.config import CHUNK_OVERLAP, CHUNK_SIZE
+from docassist.db.vector_store import index_chunks
 from docassist.ingest.chunking import chunk_pages
 from docassist.ingest.pdf_loader import load_pdf
+
 
 def index_pdf(collection, pdf_path, access: str = "all") -> int:
     """Načte PDF, rozdělí na chunky, uloží do Chroma. Vrátí počet chunků."""

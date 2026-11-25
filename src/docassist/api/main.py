@@ -4,20 +4,20 @@
 """
 
 import logging
-from typing import Literal
-import uuid
 import time
+import uuid
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Form, Header, Request, UploadFile
 from langchain_core.messages import AIMessage, HumanMessage
+from langfuse import get_client
 from langgraph.errors import GraphRecursionError
 from pypdf.errors import PdfReadError
 
 from docassist.agent.graph import default_agent
 from docassist.api.errors import (
     AgentStepLimitError,
-    BlockedError,
     BlockedError,
     EmptyDocumentError,
     FileTooLargeError,
@@ -26,13 +26,18 @@ from docassist.api.errors import (
     UnsupportedFileError,
     register_error_handlers,
 )
-from docassist.api.schemas import AskRequest, AskResponse, ErrorResponse, FeedbackRequest, UploadResponse
+from docassist.api.schemas import (
+    AskRequest,
+    AskResponse,
+    ErrorResponse,
+    FeedbackRequest,
+    UploadResponse,
+)
 from docassist.config import DATA_DIR, MAX_UPLOAD_MB, RECURSION_LIMIT
 from docassist.db.vector_store import get_collection
 from docassist.guardrails import DEFAULT_ROLE, allowed_access, check_input
 from docassist.ingest.pipeline import index_pdf
 from docassist.observability import last_trace_id, tracing_config, tracing_enabled
-from langfuse import get_client
 
 # Základní nastavení logů: úroveň INFO a výš, formát s časem.
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")

@@ -1,7 +1,5 @@
 import os
 
-# Testy nesmí záviset na tvém .env ani sahat na Azure. Nastavujeme PŘED importem aplikace:
-# load_dotenv() v config.py hodnoty, které už v prostředí jsou, nepřepisuje.
 os.environ.setdefault("OPENAI_API_KEY", "sk-test-falesny-klic")
 os.environ["KEY_VAULT_URL"] = ""      # prázdné = Key Vault se nepoužije (_get_vault_client vrátí None)
 os.environ["LLM_PROVIDER"] = "openai"  # testy běží proti výchozímu providerovi
@@ -10,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-import docassist.api.main as main
+from docassist.api import main
 
 
 class FakeAgent:
@@ -45,12 +43,7 @@ def fake_agent() -> FakeAgent:
 
 @pytest.fixture
 def client(fake_agent, monkeypatch, tmp_path) -> TestClient:
-    """TestClient = "prohlížeč v kódu": posílá HTTP požadavky na app bez spuštěného uvicornu.
-
-    monkeypatch.setattr(objekt, "název", nová_hodnota) dočasně přepíše proměnnou.
-    Po skončení testu ji pytest SÁM vrátí zpátky, takže testy se navzájem neovlivní.
-    tmp_path = prázdná dočasná složka, pro každý test nová (pytest ji vytvoří i uklidí).
-    """
+    """TestClient = "prohlížeč v kódu": posílá HTTP požadavky na app bez spuštěného uvicornu."""
     
     monkeypatch.setattr(main, "agent", fake_agent)
     monkeypatch.setattr(main, "DATA_DIR", tmp_path)
